@@ -1,0 +1,1382 @@
+openapi: 3.0.3
+info:
+  title: Digital Harbor API
+  version: 1.0.0
+  description: Laravel Sanctum API for Digital Harbor services, basket, orders, and account delivery.
+servers:
+  - url: http://localhost:8000
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Users
+  - name: Services
+  - name: Subscriptions
+  - name: Prices
+  - name: Features
+  - name: Basket
+  - name: Orders
+paths:
+  /api/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Registered user and Sanctum token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated user and Sanctum token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      responses:
+        '204':
+          description: Logged out.
+        '401':
+          $ref: '#/components/responses/AuthError'
+  /api/users:
+    get:
+      tags: [Users]
+      operationId: listUsers
+      responses:
+        '200':
+          description: Users.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserCollectionResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+  /api/users/{user}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Users]
+      operationId: getUser
+      responses:
+        '200':
+          description: User.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    put:
+      tags: [Users]
+      operationId: replaceUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: Updated user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    patch:
+      tags: [Users]
+      operationId: updateUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: Updated user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Users]
+      operationId: deleteUser
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+  /api/services:
+    get:
+      tags: [Services]
+      operationId: listServices
+      responses:
+        '200':
+          description: Services.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceCollectionResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+    post:
+      tags: [Services]
+      operationId: createService
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ServiceCreateRequest'
+      responses:
+        '201':
+          description: Created service.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/services/{service}:
+    parameters:
+      - $ref: '#/components/parameters/ServiceId'
+    get:
+      tags: [Services]
+      operationId: getService
+      responses:
+        '200':
+          description: Service.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+    put:
+      tags: [Services]
+      operationId: replaceService
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ServiceUpdateRequest'
+      responses:
+        '200':
+          description: Updated service.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    patch:
+      tags: [Services]
+      operationId: updateService
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ServiceUpdateRequest'
+      responses:
+        '200':
+          description: Updated service.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Services]
+      operationId: deleteService
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+  /api/subscriptions:
+    get:
+      tags: [Subscriptions]
+      operationId: listSubscriptions
+      responses:
+        '200':
+          description: Subscriptions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionCollectionResponse'
+    post:
+      tags: [Subscriptions]
+      operationId: createSubscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionRequest'
+      responses:
+        '201':
+          description: Created subscription.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/subscriptions/{subscription}:
+    parameters:
+      - $ref: '#/components/parameters/SubscriptionId'
+    get:
+      tags: [Subscriptions]
+      operationId: getSubscription
+      responses:
+        '200':
+          description: Subscription.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+    put:
+      tags: [Subscriptions]
+      operationId: replaceSubscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionUpdateRequest'
+      responses:
+        '200':
+          description: Updated subscription.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    patch:
+      tags: [Subscriptions]
+      operationId: updateSubscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionUpdateRequest'
+      responses:
+        '200':
+          description: Updated subscription.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Subscriptions]
+      operationId: deleteSubscription
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+  /api/prices:
+    get:
+      tags: [Prices]
+      operationId: listPrices
+      responses:
+        '200':
+          description: Prices.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceCollectionResponse'
+    post:
+      tags: [Prices]
+      operationId: createPrice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceRequest'
+      responses:
+        '201':
+          description: Created price.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/prices/{price}:
+    parameters:
+      - $ref: '#/components/parameters/PriceId'
+    get:
+      tags: [Prices]
+      operationId: getPrice
+      responses:
+        '200':
+          description: Price.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceResponse'
+    put:
+      tags: [Prices]
+      operationId: replacePrice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceUpdateRequest'
+      responses:
+        '200':
+          description: Updated price.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    patch:
+      tags: [Prices]
+      operationId: updatePrice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceUpdateRequest'
+      responses:
+        '200':
+          description: Updated price.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Prices]
+      operationId: deletePrice
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+  /api/features:
+    get:
+      tags: [Features]
+      operationId: listFeatures
+      responses:
+        '200':
+          description: Features.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureCollectionResponse'
+    post:
+      tags: [Features]
+      operationId: createFeature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeatureRequest'
+      responses:
+        '201':
+          description: Created feature.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/features/{feature}:
+    parameters:
+      - $ref: '#/components/parameters/FeatureId'
+    get:
+      tags: [Features]
+      operationId: getFeature
+      responses:
+        '200':
+          description: Feature.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureResponse'
+    put:
+      tags: [Features]
+      operationId: replaceFeature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeatureUpdateRequest'
+      responses:
+        '200':
+          description: Updated feature.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    patch:
+      tags: [Features]
+      operationId: updateFeature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeatureUpdateRequest'
+      responses:
+        '200':
+          description: Updated feature.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Features]
+      operationId: deleteFeature
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+  /api/basket:
+    get:
+      tags: [Basket]
+      operationId: listBasket
+      responses:
+        '200':
+          description: Authenticated user's basket.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasketCollectionResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+    post:
+      tags: [Basket]
+      operationId: addBasketItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BasketRequest'
+      responses:
+        '200':
+          description: Existing basket item quantity increased.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasketResponse'
+        '201':
+          description: Created basket item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasketResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/basket/{basket}:
+    parameters:
+      - $ref: '#/components/parameters/BasketId'
+    put:
+      tags: [Basket]
+      operationId: replaceBasketItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BasketUpdateRequest'
+      responses:
+        '200':
+          description: Updated basket item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasketResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    patch:
+      tags: [Basket]
+      operationId: updateBasketItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BasketUpdateRequest'
+      responses:
+        '200':
+          description: Updated basket item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasketResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Basket]
+      operationId: deleteBasketItem
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+  /api/orders:
+    get:
+      tags: [Orders]
+      operationId: listOrders
+      responses:
+        '200':
+          description: Orders visible to the authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCollectionResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+    post:
+      tags: [Orders]
+      operationId: createOrder
+      responses:
+        '201':
+          description: Order created from authenticated user's basket.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/orders/{order}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      tags: [Orders]
+      operationId: getOrder
+      responses:
+        '200':
+          description: Order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+    put:
+      tags: [Orders]
+      operationId: replaceOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderUpdateRequest'
+      responses:
+        '200':
+          description: Updated order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    patch:
+      tags: [Orders]
+      operationId: updateOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderUpdateRequest'
+      responses:
+        '200':
+          description: Updated order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Orders]
+      operationId: deleteOrder
+      responses:
+        '204':
+          description: Deleted.
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+  /api/orders/{order}/complete:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      tags: [Orders]
+      operationId: completeOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteOrderRequest'
+      responses:
+        '200':
+          description: Finished order with delivered accounts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '401':
+          $ref: '#/components/responses/AuthError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+  parameters:
+    UserId:
+      name: user
+      in: path
+      required: true
+      schema:
+        type: integer
+    ServiceId:
+      name: service
+      in: path
+      required: true
+      schema:
+        type: integer
+    SubscriptionId:
+      name: subscription
+      in: path
+      required: true
+      schema:
+        type: integer
+    PriceId:
+      name: price
+      in: path
+      required: true
+      schema:
+        type: integer
+    FeatureId:
+      name: feature
+      in: path
+      required: true
+      schema:
+        type: integer
+    BasketId:
+      name: basket
+      in: path
+      required: true
+      schema:
+        type: integer
+    OrderId:
+      name: order
+      in: path
+      required: true
+      schema:
+        type: integer
+  responses:
+    AuthError:
+      description: Unauthorized.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ForbiddenError:
+      description: Forbidden.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFoundError:
+      description: Not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationError:
+      description: Validation failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+    ValidationError:
+      type: object
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      required: [message, errors]
+    RegisterRequest:
+      type: object
+      required: [name, email, password, password_confirmation]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 8
+        password_confirmation:
+          type: string
+          format: password
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 8
+        password_confirmation:
+          type: string
+          format: password
+        role:
+          type: string
+          enum: [user, admin]
+    ServiceCreateRequest:
+      type: object
+      required: [name, description, tag, logo]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        tag:
+          type: string
+        logo:
+          type: string
+          format: binary
+        illustrations:
+          type: array
+          items:
+            type: string
+            format: binary
+    ServiceUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        tag:
+          type: string
+        logo:
+          type: string
+          format: binary
+        illustrations:
+          type: array
+          items:
+            type: string
+            format: binary
+    SubscriptionRequest:
+      type: object
+      required: [name, service_id, VPN, account_type]
+      properties:
+        name:
+          type: string
+        service_id:
+          type: integer
+        VPN:
+          type: string
+          example: global
+        account_type:
+          type: string
+          example: shared
+    SubscriptionUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        service_id:
+          type: integer
+        VPN:
+          type: string
+        account_type:
+          type: string
+    PriceRequest:
+      type: object
+      required: [subscription_id, duration, price]
+      properties:
+        subscription_id:
+          type: integer
+        duration:
+          type: string
+          example: 1 month
+        price:
+          type: number
+          format: float
+          minimum: 0
+    PriceUpdateRequest:
+      type: object
+      properties:
+        subscription_id:
+          type: integer
+        duration:
+          type: string
+        price:
+          type: number
+          format: float
+          minimum: 0
+    FeatureRequest:
+      type: object
+      required: [subscription_id, title, description]
+      properties:
+        subscription_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+    FeatureUpdateRequest:
+      type: object
+      properties:
+        subscription_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+    BasketRequest:
+      type: object
+      required: [price_id, quantity]
+      properties:
+        price_id:
+          type: integer
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 5
+    BasketUpdateRequest:
+      type: object
+      required: [quantity]
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 5
+    OrderUpdateRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, finished, disputed]
+    CompleteOrderRequest:
+      type: object
+      required: [accounts]
+      properties:
+        accounts:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/AccountInput'
+    AccountInput:
+      type: object
+      properties:
+        email:
+          type: string
+          nullable: true
+        password:
+          type: string
+          nullable: true
+        link:
+          type: string
+          nullable: true
+        profile:
+          type: string
+          nullable: true
+        pin_code:
+          type: string
+          nullable: true
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [user, admin]
+        created_at:
+          type: string
+          format: date-time
+    Image:
+      type: object
+      properties:
+        id:
+          type: integer
+        image_name:
+          type: string
+        image_url:
+          type: string
+          nullable: true
+        service_id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Service:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        tag:
+          type: string
+        logo_url:
+          type: string
+          nullable: true
+        illustrations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Image'
+        subscriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subscription'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        service_id:
+          type: integer
+        VPN:
+          type: string
+        account_type:
+          type: string
+        features:
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+        prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Price'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Price:
+      type: object
+      properties:
+        id:
+          type: integer
+        subscription_id:
+          type: integer
+        duration:
+          type: string
+        price:
+          type: string
+          example: '9.99'
+        subscription:
+          $ref: '#/components/schemas/Subscription'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Feature:
+      type: object
+      properties:
+        id:
+          type: integer
+        subscription_id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        subscription:
+          $ref: '#/components/schemas/Subscription'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Basket:
+      type: object
+      properties:
+        id:
+          type: integer
+        user:
+          $ref: '#/components/schemas/User'
+        price:
+          $ref: '#/components/schemas/Price'
+        quantity:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    OrderedItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        order_id:
+          type: integer
+        price:
+          $ref: '#/components/schemas/Price'
+        quantity:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Account:
+      type: object
+      properties:
+        id:
+          type: integer
+        order_id:
+          type: integer
+        email:
+          type: string
+          nullable: true
+        password:
+          type: string
+          nullable: true
+        link:
+          type: string
+          nullable: true
+        profile:
+          type: string
+          nullable: true
+        pin_code:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+        order_num:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+        status:
+          type: string
+          enum: [pending, finished, disputed]
+        ordered_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderedItem'
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    AuthResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+      required: [data, token]
+    UserResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/User'
+    ServiceResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Service'
+    SubscriptionResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Subscription'
+    PriceResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Price'
+    FeatureResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Feature'
+    BasketResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Basket'
+    OrderResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Order'
+    UserCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+    ServiceCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Service'
+    SubscriptionCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subscription'
+    PriceCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Price'
+    FeatureCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+    BasketCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Basket'
+    OrderCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
